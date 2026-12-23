@@ -1,0 +1,50 @@
+---
+- name: Configure Tech Fest Web Servers
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Install Nginx
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+
+    - name: Deploy Tech Fest website
+      copy:
+        content: "{{ lookup('file', 'files/index.html') | replace('SERVER_NAME', inventory_hostname) }}"
+        dest: /var/www/html/index.html
+        mode: '0644'
+
+    - name: Start and enable Nginx
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+- name: Configure Nginx Load Balancer
+  hosts: lbservers
+  become: yes
+
+  tasks:
+    - name: Install Nginx
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+
+    - name: Deploy load balancer configuration
+      template:
+        src: files/nginx-lb.conf.j2
+        dest: /etc/nginx/sites-available/default
+        mode: '0644'
+
+    - name: Validate Nginx configuration
+      command: nginx -t
+      changed_when: false
+
+    - name: Restart and enable Nginx
+      service:
+        name: nginx
+        state: restarted
+        enabled: yes

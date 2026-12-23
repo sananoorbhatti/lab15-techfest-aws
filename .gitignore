@@ -1,0 +1,20 @@
+# Terraform files
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+
+# Private keys and credentials
+*.pem
+*.key
+.env
+.aws/
+
+# Generated Ansible inventory
+ansible/inventory.ini
+
+# Temporary files
+*.log
+*.retry
